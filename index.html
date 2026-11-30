@@ -245,11 +245,56 @@
 
   @media (prefers-reduced-motion: reduce) {
     body::after, .alert, .tag, h1::before, h1::after,
-    .log > div, .cursor, .safe, .gotcha .card { animation: none; }
+    .log > div, .cursor, .safe, .gotcha .card, #relax .box { animation: none; }
   }
+
+  /* --- C2N S6: fast reassurance pop (added) --- */
+  #relax {
+    position: fixed; inset: 0; z-index: 30;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+    background: rgba(5,8,16,0.82);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  }
+  #relax[hidden] { display: none; }
+  #relax .box {
+    width: 100%; max-width: 460px;
+    background: #ffffff; color: #111827;
+    border-radius: 14px; border-top: 8px solid #12a150;
+    padding: 32px 28px 26px; text-align: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.55);
+    animation: relaxpop 0.4s cubic-bezier(.2,1.6,.4,1) both;
+  }
+  #relax .mark { font-size: 38px; line-height: 1; margin-bottom: 2px; }
+  #relax h2 {
+    margin-top: 10px;
+    font-size: clamp(1.4rem, 5vw, 1.7rem);
+    font-weight: 800; letter-spacing: -0.015em; line-height: 1.3;
+    color: #0f172a; text-wrap: balance;
+  }
+  #relax .sub { margin-top: 14px; font-size: 16px; font-weight: 600; color: #334155; }
+  #relax .note { margin-top: 8px; font-size: 13px; line-height: 1.55; color: #94a3b8; }
+  #relax button {
+    margin-top: 18px; width: 100%;
+    padding: 13px 18px; border: 0; border-radius: 10px;
+    background: #111827; color: #ffffff;
+    font: 700 16px system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    cursor: pointer;
+  }
+  #relax button:active { transform: translateY(1px); }
+  @keyframes relaxpop { from { opacity: 0; transform: scale(0.85); } to { opacity: 1; transform: scale(1); } }
 </style>
 </head>
 <body>
+  <div id="relax" role="dialog" aria-modal="true" aria-labelledby="relaxTitle" hidden>
+    <div class="box">
+      <div class="mark" aria-hidden="true">&#127907;</div>
+      <h2 id="relaxTitle">You failed the &ldquo;phishing&rdquo; test</h2>
+      <div class="sub">Firass is disappointed :(</div>
+      <p class="note">No worries, nothing happened to your device.</p>
+      <button id="relaxOk" type="button">Continue</button>
+    </div>
+  </div>
 
   <section class="alert">
     <div class="tag">SYSTEM BREACH</div>
@@ -283,6 +328,17 @@
   </div>
 
 <script>
+  // Reassurance pops in ~1.8s after the scare, big and centred, so fear never lingers.
+  (function () {
+    var relax = document.getElementById("relax"), ok = document.getElementById("relaxOk");
+    if (!relax) return;
+    setTimeout(function () { relax.hidden = false; }, 1800);
+    function shut() { relax.hidden = true; }
+    if (ok) ok.addEventListener("click", shut);
+    relax.addEventListener("click", function (e) { if (e.target === relax) shut(); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") shut(); });
+  })();
+
   // Fake upload counter. Runs only in the browser, sends nothing anywhere.
   (function () {
     var el = document.getElementById("pct");
